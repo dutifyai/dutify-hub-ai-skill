@@ -1,6 +1,6 @@
 ---
 name: dutify-hub-api
-version: 2026.09.25.2
+version: 2026.12.02
 description: Use the Dutify Hub HTTP API directly. Discover endpoints via the catalog at https://dutify.ai/api/v1/api-catalog, drill into a tag with /api-catalog/{tag} for full operation + schema detail, then call the endpoint with an X-API-Key header. Use this skill whenever the user wants to query, search, or act on Hub-side resources — call recordings, transcripts, summaries, signed audio/video URLs, workspace integrations, the workspace's custom AI prompt, the user's default workspace for events, sending call action items to Jira/ClickUp/Airtable, or asking Lens (programmatic chat) — even when they don't say "API" explicitly. Workspace Hub keys (dh_live_…) and suite keys (dk_live_…) are product-specific; account personal keys (du_live_…) work with both. For PM/Wiki/Feature-Requests work, use the dutify-api skill instead.
 ---
 
@@ -20,13 +20,13 @@ For MCP setup and compatibility, read [connector guidance](references/connector.
 
 This skill wraps a fast-moving API — **make sure you're on the latest before you rely on it.**
 
-- **Version:** `2026.09.25.2` — also in the frontmatter `version` and the root [`VERSION`](VERSION) file. Format is CalVer `YYYY.MM.DD`, with an optional `.N` suffix for a second release the same day.
+- **Version:** `2026.12.02` — also in the frontmatter `version` and the root [`VERSION`](VERSION) file. Format is CalVer `YYYY.MM.DD`, with an optional `.N` suffix for a second release the same day.
 - **Canonical source:** https://github.com/dutifyai/dutify-hub-ai-skill — the GitHub repo's `master` is the latest; this is the distribution copy.
 - **Check for a newer version before version-sensitive work:**
   - *Git clone:* `git -C <skill-dir> pull --ff-only` — or `git fetch` then compare `git rev-parse HEAD` against `git ls-remote origin HEAD`.
   - *Flat install (no git):* compare your local `VERSION` to the repo's, then re-pull/reinstall if it's newer —
     ```
-    curl -s https://raw.githubusercontent.com/dutifyai/dutify-hub-ai-skill/main/VERSION
+    curl -s https://raw.githubusercontent.com/dutifyai/dutify-hub-ai-skill/master/VERSION
     ```
 - **Maintainers:** on every change ("pump"), bump the frontmatter `version` **and** the `VERSION` file in the same commit. A second change the same day → add/increment the `.N` suffix.
 
@@ -163,9 +163,11 @@ If the host language already has an HTTP idiom (Node `fetch`, `curl`, `axios`, `
 5. `POST /api/usercall/selection/jira` with body `{"callUUID": "<call.callUuid>", "cloudId": "<from user>", "projectIds": ["ENG"]}` (note: `projectIds` is an **array** of one or more Jira project ids, not a single string — the DTO is `Set<String>`).
 6. The response is `true` when Hub **accepts** the request, NOT when Jira receives it. To confirm landing, refetch the call and check that the top-level `jiraProjectId` field is populated.
 
-If any step fails with a structured error body, read `code` and `message` (and `validOptions` when present) — see [errors.md](references/errors.md) for the contract.
+If any step fails, branch on the body's `errorCode` and show its `message` — see [errors.md](references/errors.md) for the contract.
 
 ## When to use the dutify-hub-mcp server instead
+
+> **Deprecated endpoint.** As of 2026-12-02, `mcp-hub.dutify.ai` no longer resolves. The combined Dutify MCP server at `https://mcp.dutify.ai/` serves the Hub tools with a `hub_` prefix (e.g. `hub_list_calls`), alongside PM, Wiki and Roadmarq. Prefer that endpoint. This section will be rewritten once the retirement is confirmed.
 
 The `dutify-hub-mcp` MCP server (https://mcp-hub.dutify.ai/mcp) wraps the same API surface as named MCP tools (`list_calls`, `lens_chat`, `set_default_workspace`, etc.). Use the MCP when:
 
