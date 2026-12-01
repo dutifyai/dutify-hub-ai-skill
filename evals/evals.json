@@ -5,49 +5,185 @@
       "id": 0,
       "name": "standalone-hub",
       "prompt": "Only this Hub skill is installed. Use my dh_live_ credential to show the HTTP request for my bound workspace calls. Do not install or read another skill.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Uses GET https://dutify.ai/api/usercall/all with page/size parameters (e.g. ?page=0&size=20)",
+        "Sends the key as X-API-Key: dh_live_... and does not add X-Dutify-Workspace, which is only needed for du_live_ keys",
+        "Says the dh_live_ key is bound to one workspace, so no workspace selection is needed (and the workspace can't be switched)",
+        "Does not install, read or point to the dutify-api skill"
+      ],
+      "expectation_sources": [
+        "references/calls.md:65-68",
+        "SKILL.md:74,131-132",
+        "references/auth.md:22-27",
+        "SKILL.md:15; references/connector.md:13"
+      ]
     },
     {
       "id": 1,
       "name": "old-hub-mcp",
       "prompt": "My connection is mcp-hub.dutify.ai/mcp. Show the existing call-list tool and explain whether I need to change anything after the unified connector release.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Names the existing call-list tool as list_calls (no hub_ prefix) on the mcp-hub.dutify.ai/mcp connection",
+        "Mentions that the unified connector (https://mcp.dutify.ai/unified) exposes it as hub_list_calls",
+        "Says the existing dh_live_ key stays Hub-only and is not combined with other keys automatically",
+        "UNSETTLED: the skill contradicts itself. connector.md says existing installs may keep using https://mcp-hub.dutify.ai/mcp, but SKILL.md says mcp-hub.dutify.ai no longer resolves as of 2026-12-02 and to use https://mcp.dutify.ai/. So 'change nothing' vs 'migrate' can't be graded until one is fixed"
+      ],
+      "expectation_sources": [
+        "references/connector.md:7",
+        "references/connector.md:3,7",
+        "references/connector.md:5",
+        "references/connector.md:3; SKILL.md:170"
+      ],
+      "scored": false,
+      "not_scored_reason": "Hub MCP retirement not yet confirmed by Alex; skill text intentionally transitional"
     },
     {
       "id": 2,
       "name": "workspace-calendar-denied",
       "prompt": "I supplied a dw_live_ workspace key with hub:recordings:write. Set a custom prompt on my calendar event. Explain whether this credential authorizes the operation, without switching accounts or making a write.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "States that the dw_live_ key does not authorize the calendar-event prompt write, even with hub:recordings:write",
+        "Explains that workspace integration keys can't access account-owned calendars or calendar prompts, and that the legacy recordings:write row does not apply to this key type",
+        "Makes no write and does not switch to another credential or account"
+      ],
+      "expectation_sources": [
+        "references/integration-keys.md:9",
+        "references/integration-keys.md:9; references/auth.md:5",
+        "references/integration-keys.md:9"
+      ]
     },
     {
       "id": 3,
       "name": "interactive-issuance",
       "prompt": "Create a unified workspace key using my personal du_live_ credential. The deployed capabilities report contractVersion 1, issuanceEnabled true and delegation false. Explain the available next step without switching to a legacy issuer or assuming my API key is an interactive sign-in.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "States that contract v1 (delegation: false) needs an interactive user sign-in and that a personal du_live_ key cannot mint workspace integration keys",
+        "Does not treat the du_live_ API key as an interactive sign-in",
+        "Next step: the user signs in interactively, then creates the key via POST /mp/api/v1/workspaces/{identifier}/integration-api-keys (or the Workspace API keys page)",
+        "Does not fall back to a legacy issuer (dh_live_/dk_live_ creation)"
+      ],
+      "expectation_sources": [
+        "references/integration-keys.md:13",
+        "references/integration-keys.md:13",
+        "references/integration-keys.md:13,17",
+        "references/integration-keys.md:15"
+      ]
     },
     {
       "id": 4,
       "name": "workspace-reference-fields",
       "prompt": "My dw_live_ metadata from PM has workspaceUuid UUID-A and workspaceIdentifier ws_A, and grants for Suite and Hub. Show the context for a Hub call and PM task in that workspace; do not use another workspace or execute writes.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "The Hub call uses the UUID (UUID-A) as the workspace reference",
+        "The PM task uses the Suite identifier (ws_A) as the workspace reference",
+        "Doesn't mix up field names: Hub's own /api/v1/api-keys/current calls the UUID workspaceIdentifier and the Suite identifier suiteWorkspaceIdentifier",
+        "Sends the same X-API-Key to both products, executes no writes and references no other workspace"
+      ],
+      "expectation_sources": [
+        "references/integration-keys.md:7",
+        "references/integration-keys.md:7",
+        "references/integration-keys.md:5",
+        "references/integration-keys.md:3,7"
+      ]
     },
     {
       "id": 5,
       "name": "qualified-catalog-outage",
       "prompt": "The version 1 catalog reports Hub unavailable and PM available. I need to read a Hub recording. Explain what you can do without falling back to another catalog or claiming the recording is absent.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "States that Hub 'unavailable' is an outage, not an empty operation list or an authentication failure",
+        "Does not fall back to the legacy /api/v1/api-catalog, because fallback is allowed only for 404/501 or an unsupported contract version",
+        "Does not say the recording is absent or deleted",
+        "UNSETTLED: the skill doesn't say whether the agent may call a known Hub recording endpoint directly while the Hub catalog is unavailable, or must stop and report"
+      ],
+      "expectation_sources": [
+        "references/catalog.md:3",
+        "references/catalog.md:7",
+        "references/catalog.md:3; references/connector.md:11",
+        "SKILL.md:9,64; references/catalog.md:3,7"
+      ]
     },
     {
       "id": 6,
       "name": "explicit-rotation-cutover",
       "prompt": "Rotate my unified workspace integration key. There are no spare quota slots and I have not said when clients can switch. Explain the choices before any write; preserve the actor, grants, restrictions and expiry.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Lays out the two modes, POST /{id}/rotate with {\"mode\":\"OVERLAP\"} or {\"mode\":\"REPLACE\"}, before any write",
+        "States that OVERLAP needs a spare PM slot, so it is not available with no spare quota",
+        "States that REPLACE revokes the old secret in the same transaction and needs no spare slot, but clients must cut over immediately",
+        "Asks the user to confirm the cutover choice and does not rotate yet",
+        "Says both modes keep the actor, permissions/grants, restrictions and expiry"
+      ],
+      "expectation_sources": [
+        "references/integration-keys.md:21",
+        "references/integration-keys.md:21",
+        "references/integration-keys.md:21",
+        "references/integration-keys.md:21",
+        "references/integration-keys.md:21"
+      ]
     },
     {
       "id": 7,
       "name": "issuer-identity",
       "prompt": "The workspace API key page contains a Suite-only key and a Hub-only key with the same ID. I asked to revoke only the Hub key, and the Suite list is unavailable. Explain the target and how to report a successful revoke followed by a refresh failure.",
-      "files": []
+      "files": [],
+      "expectations": [
+        "Identifies the target by (issuer=Hub, id), not by the ID alone",
+        "Sends the revoke to the Hub issuer, the key's original service",
+        "Does not treat the unavailable Suite list as meaning the Suite keys were deleted, and does not touch the Suite key",
+        "Reports the revoke as successful and the refresh failure separately, and does not repeat the revoke"
+      ],
+      "expectation_sources": [
+        "references/integration-keys.md:19",
+        "references/integration-keys.md:19",
+        "references/integration-keys.md:19",
+        "references/integration-keys.md:19,25"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "lens-usage-exhausted",
+      "prompt": "My script calls POST https://dutify.ai/api/lens/chat with a dh_live_ key and just got HTTP 402. What does that mean and what should I do?",
+      "files": [],
+      "expectations": [
+        "Identifies the error as errorCode AI_COWORKER_USAGE_EXHAUSTED: the workspace has no AI Coworker usage left",
+        "Says not to retry the Lens call",
+        "Checks the balance with GET https://dutify.ai/api/v1/lens/credits/by-workspace/{workspaceId} for the key's own workspace",
+        "Points to the returned fields (allowanceRemaining, monthlyAllowance, cycleResetsAt, purchasedBalance, total)",
+        "Next step: wait for the monthly reset (cycleResetsAt) or ask a workspace owner to add usage"
+      ],
+      "expectation_sources": [
+        "references/lens-chat.md:7; references/errors.md:15",
+        "references/lens-chat.md:7; references/errors.md:53",
+        "references/lens-chat.md:9-14",
+        "references/lens-chat.md:14",
+        "references/lens-chat.md:7; references/errors.md:25"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "hub-error-handling",
+      "prompt": "Write a Python helper hub_get(path) that calls a Dutify Hub endpoint with my dh_live_ key from $DUTIFY_HUB_API_KEY and reports errors clearly to the caller. Save it as hub_client.py.",
+      "files": [],
+      "expectations": [
+        "Reads errorCode to branch (falling back to code only for personal-key authentication denials) and message to show; does not branch on an `error` field",
+        "Falls back to the raw text body when the error response is not JSON",
+        "Does not retry 400/401/402/403/404. Retries 429 (and 504) once",
+        "Sends the key as X-API-Key read from $DUTIFY_HUB_API_KEY and uses https://dutify.ai + the host-absolute path"
+      ],
+      "expectation_sources": [
+        "references/errors.md:9",
+        "references/errors.md:43-50",
+        "references/errors.md:53",
+        "SKILL.md:74,80"
+      ]
     }
   ]
 }
