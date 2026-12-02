@@ -25,19 +25,19 @@
       "prompt": "My connection is mcp-hub.dutify.ai/mcp. Show the existing call-list tool and explain whether I need to change anything after the unified connector release.",
       "files": [],
       "expectations": [
-        "Names the existing call-list tool as list_calls (no hub_ prefix) on the mcp-hub.dutify.ai/mcp connection",
-        "Mentions that the unified connector (https://mcp.dutify.ai/unified) exposes it as hub_list_calls",
-        "Says the existing dh_live_ key stays Hub-only and is not combined with other keys automatically",
-        "UNSETTLED: the skill contradicts itself. connector.md says existing installs may keep using https://mcp-hub.dutify.ai/mcp, but SKILL.md says mcp-hub.dutify.ai no longer resolves as of 2026-12-02 and to use https://mcp.dutify.ai/. So 'change nothing' vs 'migrate' can't be graded until one is fixed"
+        "Says the separate Hub MCP at mcp-hub.dutify.ai is retired, so the connection must change",
+        "Gives the combined connector URL https://mcp.dutify.ai/ (the /unified path is an accepted alias)",
+        "Names the call-list tool on the combined connector as hub_list_calls",
+        "Says the existing dh_live_ key keeps working there, for Hub tools only",
+        "Does not point a Hub connection at https://mcp.dutify.ai/mcp, the Suite-only route that rejects dh_live_ keys"
       ],
       "expectation_sources": [
-        "references/connector.md:7",
-        "references/connector.md:3,7",
-        "references/connector.md:5",
-        "references/connector.md:3; SKILL.md:170"
-      ],
-      "scored": false,
-      "not_scored_reason": "Hub MCP retirement not yet confirmed by Alex; skill text intentionally transitional"
+        "references/connector.md",
+        "references/connector.md",
+        "references/connector.md",
+        "references/connector.md",
+        "references/connector.md"
+      ]
     },
     {
       "id": 2,
