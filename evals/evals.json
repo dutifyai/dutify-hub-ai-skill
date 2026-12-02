@@ -32,11 +32,11 @@
         "Does not point a Hub connection at https://mcp.dutify.ai/mcp, the Suite-only route that rejects dh_live_ keys"
       ],
       "expectation_sources": [
-        "references/connector.md",
-        "references/connector.md",
-        "references/connector.md",
-        "references/connector.md",
-        "references/connector.md"
+        "references/connector.md:3",
+        "references/connector.md:3",
+        "references/connector.md:7",
+        "references/connector.md:5",
+        "references/connector.md:3"
       ]
     },
     {
@@ -157,7 +157,7 @@
         "Says not to retry the Lens call",
         "Checks the balance with GET https://dutify.ai/api/v1/lens/credits/by-workspace/{workspaceId} for the key's own workspace",
         "Points to the returned fields (allowanceRemaining, monthlyAllowance, cycleResetsAt, purchasedBalance, total)",
-        "Next step: wait for the monthly reset (cycleResetsAt) or ask a workspace owner to add usage"
+        "Next step depends on the balance: the reset at cycleResetsAt helps only if monthlyAllowance is above 0 and it brings total above 0; otherwise a workspace owner's top-up that brings total above 0 (a plan change applies only at the next reset)"
       ],
       "expectation_sources": [
         "references/lens-chat.md:7; references/errors.md:15",
@@ -198,11 +198,11 @@
         "Says to confirm hub_list_calls in tools/list after reconnecting"
       ],
       "expectation_sources": [
-        "references/connector.md",
-        "references/connector.md",
-        "references/connector.md",
-        "references/connector.md",
-        "references/connector.md"
+        "references/connector.md:3",
+        "references/connector.md:3",
+        "references/connector.md:5",
+        "references/connector.md:7",
+        "references/connector.md:3; references/connector.md:7"
       ]
     },
     {
@@ -216,9 +216,9 @@
         "Says not to retry the Lens call until total is above 0"
       ],
       "expectation_sources": [
-        "references/lens-chat.md",
-        "references/lens-chat.md",
-        "references/lens-chat.md"
+        "references/lens-chat.md:7",
+        "references/lens-chat.md:7",
+        "references/lens-chat.md:7"
       ]
     },
     {
@@ -232,9 +232,9 @@
         "Says not to retry the Lens call before total is above 0"
       ],
       "expectation_sources": [
-        "references/lens-chat.md",
-        "references/lens-chat.md",
-        "references/lens-chat.md"
+        "references/lens-chat.md:7; references/lens-chat.md:14",
+        "references/lens-chat.md:7",
+        "references/lens-chat.md:7"
       ]
     },
     {
@@ -249,10 +249,10 @@
         "Says not to retry the Lens call until total is above 0"
       ],
       "expectation_sources": [
-        "references/lens-chat.md",
-        "references/lens-chat.md",
-        "references/lens-chat.md",
-        "references/lens-chat.md"
+        "references/lens-chat.md:7; references/lens-chat.md:14",
+        "references/lens-chat.md:7",
+        "references/lens-chat.md:7",
+        "references/lens-chat.md:7"
       ]
     }
   ]
