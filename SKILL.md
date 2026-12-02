@@ -91,7 +91,7 @@ The Hub catalog at `https://dutify.ai/api/v1/api-catalog` covers ONLY Hub. (PM/W
 | `Recordings` | `recordings:read/write` | Recording progress, reprocess, regenerate summary, signed audio/media/preview URLs |
 | `Calls` | `recordings:read/write` | UserCall list/get/search/count/delete, send-to-Jira/ClickUp/Airtable |
 | `Calendar` | `calendar:read`, `recordings:write` | The caller's calendar events, and the per-occurrence / per-series custom prompt (proxied to calendar-events-api) |
-| `Lens` | `lens:chat` | Programmatic Lens chat (full pipeline against the workspace's knowledge) |
+| `AI Coworker` | `lens:chat` | Programmatic Lens chat (full pipeline against the workspace's knowledge) and the workspace's remaining AI Coworker usage. URL-encode as `AI%20Coworker` (there is no `Lens` tag) |
 | `Reference Data` | (public) | The catalog endpoints themselves |
 
 User-level settings (`get/set_default_workspace`) live under `Workspaces` in the catalog but use a separate `user-settings:*` scope — see [settings.md](references/settings.md).
