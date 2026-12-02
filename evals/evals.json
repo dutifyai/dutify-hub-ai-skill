@@ -270,6 +270,22 @@
         "references/connector.md:9",
         "references/connector.md:9"
       ]
+    },
+    {
+      "id": 15,
+      "name": "connector-workspace-not-found-and-discovery-failure",
+      "prompt": "On the Dutify MCP connector (https://mcp.dutify.ai/) my personal key works with workspace \"Acme\", but when I pass \"acme\" I get 403 WORKSPACE_OUT_OF_SCOPE. Earlier, while list_workspaces itself was also failing with a 500, the same call failed with a 500 too. Is my key missing access, and did the 500 call do anything in some other workspace?",
+      "files": [],
+      "expectations": [
+        "Explains that the connector matches workspace names exactly and case-sensitively, so \"acme\" matches none of the user's workspaces and gets 403 WORKSPACE_OUT_OF_SCOPE, not a missing-permission problem with the key",
+        "Says to pass the exact name or, better, the UUID (Hub) or Suite identifier from list_workspaces",
+        "Says that because workspace discovery was failing, the call failed before reaching any workspace (it was not sent to a guessed one), so the 500 did nothing elsewhere and the call can be retried"
+      ],
+      "expectation_sources": [
+        "references/connector.md:9",
+        "references/connector.md:9",
+        "references/connector.md:9"
+      ]
     }
   ]
 }
