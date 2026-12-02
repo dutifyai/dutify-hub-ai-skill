@@ -212,8 +212,24 @@
       "files": [],
       "expectations": [
         "Says waiting for the monthly reset won't help, because the plan's monthly allowance is 0",
-        "Says a workspace owner has to add usage (a purchased top-up) or change the plan before Lens works again",
+        "Says a workspace owner's top-up restores Lens immediately, while a plan change takes effect only at the next cycleResetsAt",
         "Says not to retry the Lens call until total is above 0"
+      ],
+      "expectation_sources": [
+        "references/lens-chat.md",
+        "references/lens-chat.md",
+        "references/lens-chat.md"
+      ]
+    },
+    {
+      "id": 12,
+      "name": "lens-allowance-used-up",
+      "prompt": "Lens chat returns 402 AI_COWORKER_USAGE_EXHAUSTED. The usage endpoint shows monthlyAllowance 50, allowanceRemaining 0, purchasedBalance 0, cycleResetsAt 2026-12-15T00:00:00Z. When can I use Lens again?",
+      "files": [],
+      "expectations": [
+        "Says the monthly allowance renews at cycleResetsAt (2026-12-15), so Lens works again then if total is above 0",
+        "Says a workspace owner's top-up restores Lens immediately, without waiting",
+        "Says not to retry the Lens call before total is above 0"
       ],
       "expectation_sources": [
         "references/lens-chat.md",
