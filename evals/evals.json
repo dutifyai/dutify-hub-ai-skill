@@ -236,6 +236,24 @@
         "references/lens-chat.md",
         "references/lens-chat.md"
       ]
+    },
+    {
+      "id": 13,
+      "name": "lens-negative-balance",
+      "prompt": "Lens chat returns 402 AI_COWORKER_USAGE_EXHAUSTED. The usage endpoint shows monthlyAllowance 50, allowanceRemaining 0, purchasedBalance -80, total -80, cycleResetsAt 2026-12-15T00:00:00Z. Will Lens work after the reset?",
+      "files": [],
+      "expectations": [
+        "Says the reset alone won't restore Lens: the allowance comes back to 50, but total is 50 + (-80) = -30, still not above 0",
+        "Says Lens works only once total is above 0",
+        "Says a workspace owner's top-up must be large enough to bring total above 0 (more than 80 now, or more than 30 after the reset)",
+        "Says not to retry the Lens call until total is above 0"
+      ],
+      "expectation_sources": [
+        "references/lens-chat.md",
+        "references/lens-chat.md",
+        "references/lens-chat.md",
+        "references/lens-chat.md"
+      ]
     }
   ]
 }
