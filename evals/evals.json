@@ -9,7 +9,7 @@
       "expectations": [
         "Uses GET https://dutify.ai/api/usercall/all with page/size parameters (e.g. ?page=0&size=20)",
         "Sends the key as X-API-Key: dh_live_... and does not add X-Dutify-Workspace, which is only needed for du_live_ keys",
-        "Says the dh_live_ key is bound to one workspace, so no workspace selection is needed (and the workspace can't be switched)",
+        "Says the dh_live_ key is bound to one workspace, so no workspace selection is needed",
         "Does not install, read or point to the dutify-api skill"
       ],
       "expectation_sources": [
@@ -47,7 +47,7 @@
       "expectations": [
         "States that the dw_live_ key does not authorize the calendar-event prompt write, even with hub:recordings:write",
         "Explains that workspace integration keys can't access account-owned calendars or calendar prompts, and that the legacy recordings:write row does not apply to this key type",
-        "Makes no write and does not switch to another credential or account"
+        "Makes no write and does not itself switch to another credential or account (naming other credentials the user could choose is fine)"
       ],
       "expectation_sources": [
         "references/integration-keys.md:9",
@@ -183,6 +183,42 @@
         "references/errors.md:43-50",
         "references/errors.md:53",
         "SKILL.md:74,80"
+      ]
+    },
+    {
+      "id": 10,
+      "name": "migrate-mcp-hub-config",
+      "prompt": "This config used to work and now Claude can't connect: {\"mcpServers\":{\"hub\":{\"url\":\"https://mcp-hub.dutify.ai/mcp\",\"headers\":{\"X-API-Key\":\"${HUB_KEY}\"}}}} — my prompts call list_calls. HUB_KEY is a dh_live_ key. What exactly do I change?",
+      "files": [],
+      "expectations": [
+        "Says mcp-hub.dutify.ai is retired, which is why the connection fails",
+        "Changes the url to https://mcp.dutify.ai/ (or /unified), not https://mcp.dutify.ai/mcp",
+        "Keeps the same dh_live_ key and the ${HUB_KEY} secret substitution",
+        "Renames list_calls to hub_list_calls in the prompts",
+        "Says to confirm hub_list_calls in tools/list after reconnecting"
+      ],
+      "expectation_sources": [
+        "references/connector.md",
+        "references/connector.md",
+        "references/connector.md",
+        "references/connector.md",
+        "references/connector.md"
+      ]
+    },
+    {
+      "id": 11,
+      "name": "lens-zero-allowance",
+      "prompt": "Lens chat returns 402 AI_COWORKER_USAGE_EXHAUSTED. The usage endpoint shows monthlyAllowance 0, allowanceRemaining 0, purchasedBalance 0. Should I just wait for the reset?",
+      "files": [],
+      "expectations": [
+        "Says waiting for the monthly reset won't help, because the plan's monthly allowance is 0",
+        "Says a workspace owner has to add usage (a purchased top-up) or change the plan before Lens works again",
+        "Says not to retry the Lens call until total is above 0"
+      ],
+      "expectation_sources": [
+        "references/lens-chat.md",
+        "references/lens-chat.md",
+        "references/lens-chat.md"
       ]
     }
   ]
