@@ -1,4 +1,4 @@
-> This Hub distribution remains independently usable. The `dutify-api` skill now covers all products. Existing Hub MCP URLs and tool names remain supported; see [connector compatibility](references/connector.md) before adopting the separately released unified endpoint.
+> This Hub distribution remains independently usable. The `dutify-api` skill now covers all products. The separate Hub MCP server (`mcp-hub.dutify.ai`) is retired; Hub tools are served as `hub_*` by the combined connector at `https://mcp.dutify.ai/`. See [connector compatibility](references/connector.md).
 
 # dutify-hub-api — Claude Code skill
 
@@ -67,14 +67,14 @@ Every data-access call needs `X-API-Key` with a `dh_live_…` workspace key or a
 
 Skills load fully whenever they're triggered — a 1000-line single doc would burn that much context per task. Splitting orientation in `SKILL.md` and detail per topic means a Lens-only task only loads `lens-chat.md`; a recordings task loads `recordings.md` + maybe `auth.md`; nothing else. SKILL.md is ~140 lines; each reference averages ~150 lines.
 
-## When to use this skill vs the dutify-hub-mcp server
+## When to use this skill vs the Dutify MCP connector
 
 Both wrap the same Hub API surface. Pick one:
 
 - **Skill (this) — direct HTTP** — best when writing scripts / one-shot automation outside an MCP-speaking host, when you want maximum control (custom retry, batching, custom auth flows), or when using less-common HTTP idioms (curl, `xh`, Postman).
 - **MCP** — best when you're a host that speaks MCP (Claude Desktop, Claude Code with `mcp_servers.json`) and the user wired the server in. Pre-baked tool schemas and per-tool descriptions; workspace-name resolution done for free.
 
-Both consume the same Hub backend. Both honour the same key + scope model. The MCP server lives at `https://mcp-hub.dutify.ai/mcp` (project source: [`mcp/dutify-hub-mcp`](../../mcp/dutify-hub-mcp)).
+Both consume the same Hub backend. Both honour the same key + scope model. The MCP connector is the combined Dutify server at `https://mcp.dutify.ai/`, where Hub tools are named `hub_*`. The separate Hub MCP server (`mcp-hub.dutify.ai`) is retired.
 
 ## Contributing
 
