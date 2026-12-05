@@ -12,7 +12,7 @@ spec = importlib.util.spec_from_file_location("check_skill", Path(__file__).pare
 checker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(checker)
 
-VERSION = "2026.12.02.6"
+VERSION = "2026.12.02.5"
 GOOD_EVALS = {"evals": [{"id": 0, "prompt": "p", "expectations": ["e"], "expectation_sources": ["SKILL.md:1"]}]}
 
 
@@ -147,6 +147,12 @@ class LinkFormTests(unittest.TestCase):
     def test_fence_markers_are_indented_at_most_three_spaces(self):
         self.assertResolves("   ```\n[g](references/nope.md)\n   ```")
         self.assertBroken("    ```\n[g](references/missing.md)\n    ```", "references/missing.md")
+
+    def test_an_unclosed_fence_runs_to_the_end(self):
+        self.assertResolves("```\n[g](references/nope.md)")
+
+    def test_links_before_an_unclosed_fence_are_still_checked(self):
+        self.assertBroken("[g](references/missing.md)\n```\ntext", "references/missing.md")
 
     def test_reference_files_are_checked(self):
         errors = Skill(self, refs={"other.md": "[x](missing.md)"}).errors()
