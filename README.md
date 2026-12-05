@@ -86,4 +86,4 @@ Internal Dutify documentation. Use of the API requires a valid Dutify Hub API ke
 
 ## Checks
 
-Run `bash scripts/ci.sh` before opening a PR. It runs `scripts/check_skill.py` and the unit tests, which must pass, and warns if a file shared with the other skill repo (`scripts/ci.sh`, `scripts/check_skill.py`, `tests/test_check_skill.py`) differs from that repo's default branch. It clones the other repo read-only; set `SIBLING_SKILL=<path>` to use a local checkout. The same file is in both skill repos.
+Run `bash scripts/ci.sh` before opening a PR. It runs `scripts/check_skill.py` and the unit tests, which must pass, and warns if a file shared with the other skill repo (`scripts/ci.sh`, `scripts/check_skill.py`, `tests/test_check_skill.py`, `tests/test_ci.py`) differs from that repo's default branch, or if the clone fails after 3 tries. It clones the other repo read-only; set `SIBLING_SKILL=<path>` to use a local checkout. The same file is in both skill repos.
