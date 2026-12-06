@@ -1,6 +1,6 @@
 ---
 name: dutify-hub-api
-version: 2026.12.05
+version: 2026.12.06
 description: Use the Dutify Hub HTTP API directly. Discover endpoints via the catalog at https://dutify.ai/api/v1/api-catalog, drill into a tag with /api-catalog/{tag} for full operation + schema detail, then call the endpoint with an X-API-Key header. Use this skill whenever the user wants to query, search, or act on Hub-side resources — call recordings, transcripts, summaries, signed audio/video URLs, workspace integrations, the workspace's custom AI prompt, the user's default workspace for events, sending call action items to Jira/ClickUp/Airtable, or asking Lens (programmatic chat) — even when they don't say "API" explicitly. Workspace Hub keys (dh_live_…) and suite keys (dk_live_…) are product-specific; account personal keys (du_live_…) work with both. For PM/Wiki/Feature-Requests work, use the dutify-api skill instead.
 ---
 
@@ -20,7 +20,7 @@ For MCP setup, read [connector guidance](references/connector.md): Hub tools are
 
 This skill wraps a fast-moving API — **make sure you're on the latest before you rely on it.**
 
-- **Version:** `2026.12.05` — also in the frontmatter `version` and the root [`VERSION`](VERSION) file. Format is CalVer `YYYY.MM.DD`, with an optional `.N` suffix for a second release the same day.
+- **Version:** `2026.12.06` — also in the frontmatter `version` and the root [`VERSION`](VERSION) file. Format is CalVer `YYYY.MM.DD`, with an optional `.N` suffix for a second release the same day.
 - **Canonical source:** https://github.com/dutifyai/dutify-hub-ai-skill — the GitHub repo's `master` is the latest; this is the distribution copy.
 - **Check for a newer version before version-sensitive work:**
   - *Git clone:* `git -C <skill-dir> pull --ff-only` — or `git fetch` then compare `git rev-parse HEAD` against `git ls-remote origin HEAD`.
@@ -115,7 +115,7 @@ When the user only knows a workspace name or a call by description, you'll need 
 
 ## Pagination
 
-UserCalls list/search use **page + size** (NOT cursor pagination like PM). Defaults vary; the catalog `parameters` block has the authoritative numbers. To know how many total results exist for a search, hit the matching `/count` endpoint. There's no `cursor`, no `nextCursor`.
+UserCalls list/search use **page + size** (NOT cursor pagination like PM). Defaults vary; the catalog `parameters` block has the authoritative numbers. To know how many total results exist for a search, hit the matching `/count` endpoint. There's no `cursor`, no `nextCursor`. With a non-empty `query` the search order is unspecified and pages can repeat or skip rows; there is no date filter, and recurring meetings share a name. See [calls.md](references/calls.md) before picking "the" call or quoting one.
 
 ## Calling pattern (Python)
 
@@ -147,7 +147,7 @@ resp = requests.get(
 resp.raise_for_status()
 calls = resp.json()
 for c in calls:
-    print(c["id"], c["name"], c.get("summary"))
+    print(c["id"], c["call"]["name"], c["call"]["startTime"])
 ```
 
 If the host language already has an HTTP idiom (Node `fetch`, `curl`, `axios`, `httpx`), use that — the structure is the same.
@@ -157,7 +157,7 @@ If the host language already has an HTTP idiom (Node `fetch`, `curl`, `axios`, `
 "Find action items from yesterday's Acme call and push them to Jira project ENG":
 
 1. `GET /api/v1/workspaces` → returns one entry; read `workspaces[0].id` for the bound workspace UUID.
-2. `GET /api/usercall/search?query=Acme&page=0&size=10` → find the call. Pick the **outer** integer `id` for follow-up gets, and the **nested** `call.callUuid` for the action push (yes, two different identifiers — see [calls.md](references/calls.md)).
+2. `GET /api/usercall/search/count?query=Acme`, then page through `GET /api/usercall/search?query=Acme&page=N&size=50` until you have them all (de-duplicate by `id`: with a query the order is unspecified and pages can repeat or skip rows). Keep the calls whose `call.startTime` falls on yesterday in the user's time zone (`startTime` is UTC); if more than one matches, or you found fewer calls than the count (an incomplete scan), list `call.name` and `call.startTime` and ask the user which one. Pick the **outer** integer `id` for follow-up gets, and the **nested** `call.callUuid` for the action push (yes, two different identifiers — see [calls.md](references/calls.md)).
 3. `GET /api/usercall/{id}` (outer id) → confirm it's the right call. Read `call.recordings[0].summary` and `call.recordings[0].actionItems` (markdown strings, not arrays) to verify there's something worth pushing.
 4. `GET /api/v1/workspaces/{wsId}/integrations` → confirm Jira is connected. **Note**: this endpoint only returns `{integrationSystem, status}` — the `cloudId` / `projectId` you need for the push is NOT here. The user has to supply it (from Jira's URL or out-of-band config).
 5. `POST /api/usercall/selection/jira` with body `{"callUUID": "<call.callUuid>", "cloudId": "<from user>", "projectIds": ["ENG"]}` (note: `projectIds` is an **array** of one or more Jira project ids, not a single string — the DTO is `Set<String>`).
