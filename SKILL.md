@@ -1,6 +1,6 @@
 ---
 name: dutify-hub-api
-version: 2026.12.26
+version: 2026.12.27
 description: Use the Dutify Hub HTTP API directly. Discover endpoints via the catalog at https://dutify.ai/api/v1/api-catalog, drill into a tag with /api-catalog/{tag} for full operation + schema detail, then call the endpoint with an X-API-Key header. Use this skill whenever the user wants to query, search, or act on Hub-side resources — call recordings, transcripts, summaries, signed audio/video URLs, workspace integrations, the workspace's custom AI prompt, the user's default workspace for events, sending call action items to Jira/ClickUp/Airtable, or asking Lens (programmatic chat) — even when they don't say "API" explicitly. Workspace Hub keys (dh_live_…) and suite keys (dk_live_…) are product-specific; account personal keys (du_live_…) work with both. For PM/Wiki/Feature-Requests work, use the dutify-api skill instead.
 ---
 
@@ -20,7 +20,7 @@ For MCP setup, read [connector guidance](references/connector.md): Hub tools are
 
 This skill wraps a fast-moving API — **make sure you're on the latest before you rely on it.**
 
-- **Version:** `2026.12.26` — also in the frontmatter `version` and the root [`VERSION`](VERSION) file. Format is CalVer `YYYY.MM.DD`, with an optional `.N` suffix for a second release the same day.
+- **Version:** `2026.12.27` — also in the frontmatter `version` and the root [`VERSION`](VERSION) file. Format is CalVer `YYYY.MM.DD`, with an optional `.N` suffix for a second release the same day.
 - **Canonical source:** https://github.com/dutifyai/dutify-hub-ai-skill — the GitHub repo's `master` is the latest; this is the distribution copy.
 - **Check for a newer version before version-sensitive work:**
   - *Git clone:* `git -C <skill-dir> pull --ff-only` — or `git fetch` then compare `git rev-parse HEAD` against `git ls-remote origin HEAD`.
@@ -37,7 +37,7 @@ Typical signals from the user:
 - "list my call recordings", "search calls about X"
 - "what's in the call from yesterday?" / "what action items came out of the Acme call?"
 - "set the workspace's custom prompt to X" / "what's our current Lens prompt?"
-- "set a custom prompt for tomorrow's standup" / "make every occurrence of this series summarise differently"
+- "can I set a custom prompt for tomorrow's standup, or for a whole series?"
 - "re-summarise this call with different instructions"
 - "what integrations are connected to my workspace?"
 - "send the action items from this call to our Jira project"
@@ -57,7 +57,7 @@ This SKILL.md covers the orientation. Each focused reference below is loaded on 
 | [recordings.md](references/recordings.md) | `/recording/...` — progress, reprocess, regenerate-summary, signed audio/media/preview URLs; expiry semantics; integer recording IDs |
 | [lens-chat.md](references/lens-chat.md) | `/lens/chat` — programmatic equivalent of Hub's Slack/Teams bot. The `ConversationalRagRequest` body, history shape, and the Hub-side short-circuit that lets API-key callers skip `tenantUuid`/`channelUuid` |
 | [settings.md](references/settings.md) | `/v1/workspaces/{id}/settings/...` (workspace-settings) AND `/user/settings/default-workspace` (per-user). The "API keys can only set defaultWorkspace to their bound workspace" constraint |
-| [prompts.md](references/prompts.md) | Custom prompts at all four levels — workspace, series, occurrence, call. How the levels combine (series + occurrence BOTH apply), scopes, finding `eventId` / `seriesMasterId` via `/v1/calendar/events`, when each takes effect; versions of the AI outputs are per participant instruction set (workspace + series/occurrence + notes + note template), never aggregated |
+| [prompts.md](references/prompts.md) | Custom prompts for the workspace and for one call: how they combine, scopes, when each takes effect; why there is no prompt for a future meeting or series; versions of the AI outputs are per participant instruction set (workspace prompt + call prompt + notes + note template), never aggregated |
 | [integrations.md](references/integrations.md) | `GET /v1/workspaces/{id}/integrations` — read-only listing of connected vendor toolkits (Slack, Jira, ClickUp, Airtable, Notion, Gmail, GCal, GitHub, ...). Why connect/OAuth flows are JWT-only |
 | [workspace.md](references/workspace.md) | `/v1/workspaces` listing (returns ONLY the bound workspace for API-key callers); `/v1/workspaces/{id}/members` |
 
@@ -90,7 +90,7 @@ The Hub catalog at `https://dutify.ai/api/v1/api-catalog` covers ONLY Hub. (PM/W
 | `Integrations` | `integrations:read` | List connected vendor toolkits |
 | `Recordings` | `recordings:read/write` | Recording progress, reprocess, regenerate summary, signed audio/media/preview URLs |
 | `Calls` | `recordings:read/write` | UserCall list/get/search/count/delete, send-to-Jira/ClickUp/Airtable |
-| `Calendar` | `calendar:read`, `recordings:write` | The caller's calendar events, and the per-occurrence / per-series custom prompt (proxied to calendar-events-api) |
+| `Calendar` | `calendar:read` | The caller's calendar events. Its custom-prompt operations don't affect recordings; see [prompts.md](references/prompts.md) |
 | `AI Coworker` | `lens:chat` | Programmatic Lens chat (full pipeline against the workspace's knowledge) and the workspace's remaining AI Coworker usage. URL-encode as `AI%20Coworker` (there is no `Lens` tag) |
 | `Reference Data` | (public) | The catalog endpoints themselves |
 
