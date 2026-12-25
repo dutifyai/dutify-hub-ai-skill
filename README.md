@@ -49,7 +49,7 @@ Then in any Claude Code session, ask "what's the URL for downloading the audio o
 | File | Topic |
 |---|---|
 | `SKILL.md` | Orientation: discover→call flow, MCP-vs-skill choice, lite-vs-non-lite (n/a — Hub doesn't split), pagination, calling pattern, worked example |
-| `references/auth.md` | API-key header, the 11 scopes, bound-workspace constraint, what's NOT exposed to API keys, error responses for auth failures |
+| `references/auth.md` | API-key header, the 13 scopes, bound-workspace constraint, what's NOT exposed to API keys, error responses for auth failures |
 | `references/prompts.md` | Custom prompts for the workspace and for one call: how they combine, scopes, when each takes effect |
 | `references/errors.md` | Hub error envelope shape, status code vocabulary, error code vocabulary (`WORKSPACE_OUT_OF_SCOPE` etc.), silent-failure modes |
 | `references/calls.md` | UserCalls — list, search, get, count, delete; integer ID vs UUID distinction; send-to-Jira/ClickUp/Airtable per-vendor body shapes |
