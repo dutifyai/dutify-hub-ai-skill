@@ -52,7 +52,7 @@ Then in any Claude Code session, ask "what's the URL for downloading the audio o
 | `references/auth.md` | API-key header, the 13 scopes, bound-workspace constraint, what's NOT exposed to API keys, error responses for auth failures |
 | `references/prompts.md` | Custom prompts for the workspace and for one call: how they combine, scopes, when each takes effect |
 | `references/errors.md` | Hub error envelope shape, status code vocabulary, error code vocabulary (`WORKSPACE_OUT_OF_SCOPE` etc.), silent-failure modes |
-| `references/calls.md` | UserCalls — list, search, get, count, delete; integer ID vs UUID distinction; why Hub creates no tasks in Jira/ClickUp/Airtable |
+| `references/calls.md` | UserCalls — list, search, get, count, delete; integer ID vs UUID distinction; why you can't send a call's tasks to Jira/ClickUp/Airtable |
 | `references/recordings.md` | `/recording/...` — progress, reprocess, regenerate-summary, signed audio/media/preview URLs; expiry semantics |
 | `references/lens-chat.md` | `/lens/chat` — programmatic equivalent of Slack/Teams bot; `ConversationalRagRequest` body, history shape, the 90s timeout |
 | `references/settings.md` | Workspace custom prompt, task system (always `PM`), AND `/user/settings/default-workspace` with the bound-workspace constraint |

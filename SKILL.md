@@ -40,7 +40,7 @@ Typical signals from the user:
 - "can I set a custom prompt for tomorrow's standup, or for a whole series?"
 - "re-summarise this call with different instructions"
 - "what integrations are connected to my workspace?"
-- "send the action items from this call to our Jira project" (Hub can't; [calls.md](references/calls.md) says what to offer instead)
+- "send the action items from this call to our Jira project" (not possible from here; [calls.md](references/calls.md) says what to tell the user and what to offer)
 - "set my default workspace for events" / "where do new calendar events route?"
 - "ask Lens what we discussed in last week's calls" (programmatic Lens chat)
 - "give me a download link for the audio of recording 42"
@@ -53,7 +53,7 @@ This SKILL.md covers the orientation. Each focused reference below is loaded on 
 |---|---|
 | [auth.md](references/auth.md) | API-key headers, scopes, workspace boundaries, and discovery |
 | [errors.md](references/errors.md) | Hub error envelope shape, common codes (401/403/404/`WORKSPACE_OUT_OF_SCOPE`), what `validOptions` looks like when present |
-| [calls.md](references/calls.md) | `/usercall/...` — list, search, get, count, rename, delete; integer ID vs UUID distinction; why Hub creates no tasks in Jira/ClickUp/Airtable, and what the "selection" endpoints do |
+| [calls.md](references/calls.md) | `/usercall/...` — list, search, get, count, rename, delete; integer ID vs UUID distinction; why you can't send a call's tasks to Jira/ClickUp/Airtable, and what the "selection" endpoints do |
 | [recordings.md](references/recordings.md) | `/recording/...` — progress, reprocess (extracts the tasks again, no new transcript), regenerate-summary, signed audio/media/preview URLs; expiry semantics; integer recording IDs |
 | [lens-chat.md](references/lens-chat.md) | `/lens/chat` — programmatic equivalent of Hub's Slack/Teams bot. The `ConversationalRagRequest` body, history shape, and the Hub-side short-circuit that lets API-key callers skip `tenantUuid`/`channelUuid` |
 | [settings.md](references/settings.md) | `/v1/workspaces/{id}/settings/...` (workspace-settings) AND `/user/settings/default-workspace` (per-user). The "API keys can only set defaultWorkspace to their bound workspace" constraint |
@@ -159,7 +159,7 @@ If the host language already has an HTTP idiom (Node `fetch`, `curl`, `axios`, `
 1. `GET /api/usercall/search/count?query=Acme`, then page through `GET /api/usercall/search?query=Acme&page=N&size=50` until you have them all (de-duplicate by `id`: with a query the order is unspecified and pages can repeat or skip rows). Keep the calls whose `call.startTime` falls on yesterday in the user's time zone (`startTime` is UTC); if more than one matches, or you found fewer calls than the count (an incomplete scan), list `call.name` and `call.startTime` and ask the user which one. Use the **outer** integer `id` for follow-up gets, not the nested `call.id`.
 2. `GET /api/usercall/{id}` (outer id) → confirm it's the right call.
 3. Read `call.recordings[].actionItems` (markdown strings, not arrays) and show them to the user.
-4. Say that Hub can't create them in Jira: it creates a call's tasks in Dutify Cloud only.
+4. Say: "From here, I can't send a call's tasks to Jira. Hub creates new tasks from calls in Dutify Cloud."
 5. Don't call `POST /api/usercall/selection/jira` for this. It only stores a destination, and its `true` doesn't mean anything was sent (see [calls.md](references/calls.md)).
 6. If you have a separate Jira tool, offer to create the issues with it, and do so once the user agrees.
 
