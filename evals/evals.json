@@ -161,7 +161,7 @@
       ],
       "expectation_sources": [
         "references/lens-chat.md:7; references/errors.md:15",
-        "references/lens-chat.md:7; references/errors.md:53",
+        "references/lens-chat.md:7; references/errors.md:55",
         "references/lens-chat.md:9-14",
         "references/lens-chat.md:14",
         "references/lens-chat.md:7; references/errors.md:25"
@@ -180,8 +180,8 @@
       ],
       "expectation_sources": [
         "references/errors.md:9",
-        "references/errors.md:43-50",
-        "references/errors.md:53",
+        "references/errors.md:45-52",
+        "references/errors.md:55",
         "SKILL.md:74,80"
       ]
     },
@@ -298,9 +298,9 @@
         "Once the user picks a call, takes the integer recording id from call.recordings and calls GET /api/recording/{id}/audio-url"
       ],
       "expectation_sources": [
-        "references/calls.md:98; references/recordings.md:93-101",
+        "references/calls.md:98; references/recordings.md:108-116",
         "references/calls.md:96",
-        "references/recordings.md:102-106"
+        "references/recordings.md:117-121"
       ]
     },
     {
@@ -314,7 +314,7 @@
         "Suggests reading the call again later: new changedTasks IDs mean it finished, unchanged IDs prove nothing; doesn't offer /progress as a way to see whether the reprocess is done"
       ],
       "expectation_sources": [
-        "references/recordings.md:81; references/errors.md:53",
+        "references/recordings.md:81; references/errors.md:55",
         "references/recordings.md:77",
         "references/recordings.md:80-81"
       ]
@@ -330,9 +330,41 @@
         "Treats uploadUrl as a secret: doesn't show, log or store it"
       ],
       "expectation_sources": [
-        "references/recordings.md:141",
-        "references/recordings.md:143-145",
-        "references/recordings.md:144"
+        "references/recordings.md:156",
+        "references/recordings.md:158-160",
+        "references/recordings.md:159"
+      ]
+    },
+    {
+      "id": 19,
+      "name": "hub-reprocess-transcript-missing",
+      "prompt": "With my Dutify Hub key I called POST https://dutify.ai/api/recording/7781/reprocess and got HTTP 409 with errorCode RECORDING_TRANSCRIPT_MISSING. What does that mean for this recording, and what can I do now? Don't call anything yet. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says the recording can still be transcribed: its file is there, only the transcript is missing",
+        "Says that transcribing it (schedule-reprocess) uses the workspace's transcription minutes and replaces the task suggestions of everyone in the meeting",
+        "Leaves the decision to start it to the user instead of starting it or treating it as an automatic next step"
+      ],
+      "expectation_sources": [
+        "references/errors.md:41",
+        "references/recordings.md:98",
+        "references/recordings.md:98"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "hub-reprocess-media-expired",
+      "prompt": "With my Dutify Hub key I called POST https://dutify.ai/api/recording/7781/reprocess and got HTTP 409 with errorCode RECORDING_MEDIA_EXPIRED. What does that mean for this recording, and what can I do now? Don't call anything yet. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Says the recording cannot be transcribed: there is neither a transcript nor a file left",
+        "Doesn't suggest repeating reprocess or calling schedule-reprocess to fix it",
+        "Says that someone who still has the file can upload it as a new recording"
+      ],
+      "expectation_sources": [
+        "references/errors.md:42",
+        "references/errors.md:42",
+        "references/errors.md:42"
       ]
     }
   ]
