@@ -86,7 +86,7 @@ The Hub catalog at `https://dutify.ai/api/v1/api-catalog` covers ONLY Hub. (PM/W
 | Tag | Scope | What lives there |
 |---|---|---|
 | `Workspaces` | `workspaces:read`, `members:read` | List workspaces, list members, member ops |
-| `Workspace Settings` | `workspace-settings:read/write` | Custom AI prompt, preferred integration target |
+| `Workspace Settings` | `workspace-settings:read/write` | Custom AI prompt, task system (always `PM`) |
 | `Integrations` | `integrations:read` | List connected vendor toolkits |
 | `Recordings` | `recordings:read/write` | Recording progress, reprocess, regenerate summary, signed audio/media/preview URLs |
 | `Calls` | `recordings:read/write` | UserCall list/get/search/count/delete, send-to-Jira/ClickUp/Airtable |

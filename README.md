@@ -55,7 +55,7 @@ Then in any Claude Code session, ask "what's the URL for downloading the audio o
 | `references/calls.md` | UserCalls — list, search, get, count, delete; integer ID vs UUID distinction; send-to-Jira/ClickUp/Airtable per-vendor body shapes |
 | `references/recordings.md` | `/recording/...` — progress, reprocess, regenerate-summary, signed audio/media/preview URLs; expiry semantics |
 | `references/lens-chat.md` | `/lens/chat` — programmatic equivalent of Slack/Teams bot; `ConversationalRagRequest` body, history shape, the 90s timeout |
-| `references/settings.md` | Workspace custom prompt, preferred integration, AND `/user/settings/default-workspace` with the bound-workspace constraint |
+| `references/settings.md` | Workspace custom prompt, task system (always `PM`), AND `/user/settings/default-workspace` with the bound-workspace constraint |
 | `references/integrations.md` | `GET /v1/workspaces/{id}/integrations` — read-only listing of connected vendors |
 | `references/workspace.md` | `/v1/workspaces` (returns ONLY the bound workspace for API-key callers); members |
 
