@@ -1,7 +1,7 @@
 ---
 name: dutify-hub-api
-version: 2026.12.27
-description: Use the Dutify Hub HTTP API directly. Discover endpoints via the catalog at https://dutify.ai/api/v1/api-catalog, drill into a tag with /api-catalog/{tag} for full operation + schema detail, then call the endpoint with an X-API-Key header. Use this skill whenever the user wants to query, search, or act on Hub-side resources — call recordings, transcripts, summaries, signed audio/video URLs, workspace integrations, the workspace's custom AI prompt, the user's default workspace for events, sending call action items to Jira/ClickUp/Airtable, or asking Lens (programmatic chat) — even when they don't say "API" explicitly. Workspace Hub keys (dh_live_…) and suite keys (dk_live_…) are product-specific; account personal keys (du_live_…) work with both. For PM/Wiki/Feature-Requests work, use the dutify-api skill instead.
+version: 2026.12.28
+description: Use the Dutify Hub HTTP API directly. Discover endpoints via the catalog at https://dutify.ai/api/v1/api-catalog, drill into a tag with /api-catalog/{tag} for full operation + schema detail, then call the endpoint with an X-API-Key header. Use this skill whenever the user wants to query, search, or act on Hub-side resources — call recordings, transcripts, summaries, signed audio/video URLs, workspace integrations, the workspace's custom AI prompt, the user's default workspace for events, the action items of a call (including requests to send them to Jira/ClickUp/Airtable), or asking Lens (programmatic chat) — even when they don't say "API" explicitly. Workspace Hub keys (dh_live_…) and suite keys (dk_live_…) are product-specific; account personal keys (du_live_…) work with both. For PM/Wiki/Feature-Requests work, use the dutify-api skill instead.
 ---
 
 # Dutify Hub API
@@ -20,7 +20,7 @@ For MCP setup, read [connector guidance](references/connector.md): Hub tools are
 
 This skill wraps a fast-moving API — **make sure you're on the latest before you rely on it.**
 
-- **Version:** `2026.12.27` — also in the frontmatter `version` and the root [`VERSION`](VERSION) file. Format is CalVer `YYYY.MM.DD`, with an optional `.N` suffix for a second release the same day.
+- **Version:** `2026.12.28` — also in the frontmatter `version` and the root [`VERSION`](VERSION) file. Format is CalVer `YYYY.MM.DD`, with an optional `.N` suffix for a second release the same day.
 - **Canonical source:** https://github.com/dutifyai/dutify-hub-ai-skill — the GitHub repo's `master` is the latest; this is the distribution copy.
 - **Check for a newer version before version-sensitive work:**
   - *Git clone:* `git -C <skill-dir> pull --ff-only` — or `git fetch` then compare `git rev-parse HEAD` against `git ls-remote origin HEAD`.
@@ -40,7 +40,7 @@ Typical signals from the user:
 - "can I set a custom prompt for tomorrow's standup, or for a whole series?"
 - "re-summarise this call with different instructions"
 - "what integrations are connected to my workspace?"
-- "send the action items from this call to our Jira project"
+- "send the action items from this call to our Jira project" (not possible from here; [calls.md](references/calls.md) says what to tell the user and what to offer)
 - "set my default workspace for events" / "where do new calendar events route?"
 - "ask Lens what we discussed in last week's calls" (programmatic Lens chat)
 - "give me a download link for the audio of recording 42"
@@ -53,8 +53,8 @@ This SKILL.md covers the orientation. Each focused reference below is loaded on 
 |---|---|
 | [auth.md](references/auth.md) | API-key headers, scopes, workspace boundaries, and discovery |
 | [errors.md](references/errors.md) | Hub error envelope shape, common codes (401/403/404/`WORKSPACE_OUT_OF_SCOPE`), what `validOptions` looks like when present |
-| [calls.md](references/calls.md) | `/usercall/...` — list, search, get, count, delete; integer ID vs UUID distinction; the `send_to_jira/clickup/airtable` "selection" endpoints with their per-vendor body shapes |
-| [recordings.md](references/recordings.md) | `/recording/...` — progress, reprocess, regenerate-summary, signed audio/media/preview URLs; expiry semantics; integer recording IDs |
+| [calls.md](references/calls.md) | `/usercall/...` — list, search, get, count, delete; integer ID vs UUID distinction; why you can't send a call's tasks to Jira/ClickUp/Airtable, and what the "selection" endpoints do |
+| [recordings.md](references/recordings.md) | `/recording/...` — progress, reprocess (extracts the tasks again, no new transcript), regenerate-summary, signed audio/media/preview URLs; expiry semantics; integer recording IDs |
 | [lens-chat.md](references/lens-chat.md) | `/lens/chat` — programmatic equivalent of Hub's Slack/Teams bot. The `ConversationalRagRequest` body, history shape, and the Hub-side short-circuit that lets API-key callers skip `tenantUuid`/`channelUuid` |
 | [settings.md](references/settings.md) | `/v1/workspaces/{id}/settings/...` (workspace-settings) AND `/user/settings/default-workspace` (per-user). The "API keys can only set defaultWorkspace to their bound workspace" constraint |
 | [prompts.md](references/prompts.md) | Custom prompts for the workspace and for one call: how they combine, scopes, when each takes effect; why there is no prompt for a future meeting or series; versions of the AI outputs are per participant instruction set (workspace prompt + call prompt + notes + note template), never aggregated |
@@ -86,10 +86,10 @@ The Hub catalog at `https://dutify.ai/api/v1/api-catalog` covers ONLY Hub. (PM/W
 | Tag | Scope | What lives there |
 |---|---|---|
 | `Workspaces` | `workspaces:read`, `members:read` | List workspaces, list members, member ops |
-| `Workspace Settings` | `workspace-settings:read/write` | Custom AI prompt, preferred integration target |
+| `Workspace Settings` | `workspace-settings:read/write` | Custom AI prompt, task system (always `PM`) |
 | `Integrations` | `integrations:read` | List connected vendor toolkits |
 | `Recordings` | `recordings:read/write` | Recording progress, reprocess, regenerate summary, signed audio/media/preview URLs |
-| `Calls` | `recordings:read/write` | UserCall list/get/search/count/delete, send-to-Jira/ClickUp/Airtable |
+| `Calls` | `recordings:read/write` | UserCall list/get/search/count/delete, stored Jira/ClickUp/Airtable destination (creates no task there) |
 | `Calendar` | `calendar:read` | The caller's calendar events. Its custom-prompt operations don't affect recordings; see [prompts.md](references/prompts.md) |
 | `AI Coworker` | `lens:chat` | Programmatic Lens chat (full pipeline against the workspace's knowledge) and the workspace's remaining AI Coworker usage. URL-encode as `AI%20Coworker` (there is no `Lens` tag) |
 | `Reference Data` | (public) | The catalog endpoints themselves |
@@ -154,14 +154,14 @@ If the host language already has an HTTP idiom (Node `fetch`, `curl`, `axios`, `
 
 ## Putting it together — a worked example
 
-"Find action items from yesterday's Acme call and push them to Jira project ENG":
+"Find action items from yesterday's Acme call and send them to Jira project ENG":
 
-1. `GET /api/v1/workspaces` → returns one entry; read `workspaces[0].id` for the bound workspace UUID.
-2. `GET /api/usercall/search/count?query=Acme`, then page through `GET /api/usercall/search?query=Acme&page=N&size=50` until you have them all (de-duplicate by `id`: with a query the order is unspecified and pages can repeat or skip rows). Keep the calls whose `call.startTime` falls on yesterday in the user's time zone (`startTime` is UTC); if more than one matches, or you found fewer calls than the count (an incomplete scan), list `call.name` and `call.startTime` and ask the user which one. Pick the **outer** integer `id` for follow-up gets, and the **nested** `call.callUuid` for the action push (yes, two different identifiers — see [calls.md](references/calls.md)).
-3. `GET /api/usercall/{id}` (outer id) → confirm it's the right call. Read `call.recordings[0].summary` and `call.recordings[0].actionItems` (markdown strings, not arrays) to verify there's something worth pushing.
-4. `GET /api/v1/workspaces/{wsId}/integrations` → confirm Jira is connected. **Note**: this endpoint only returns `{integrationSystem, status}` — the `cloudId` / `projectId` you need for the push is NOT here. The user has to supply it (from Jira's URL or out-of-band config).
-5. `POST /api/usercall/selection/jira` with body `{"callUUID": "<call.callUuid>", "cloudId": "<from user>", "projectIds": ["ENG"]}` (note: `projectIds` is an **array** of one or more Jira project ids, not a single string — the DTO is `Set<String>`).
-6. The response is `true` when Hub **accepts** the request, NOT when Jira receives it. To confirm landing, refetch the call and check that the top-level `jiraProjectId` field is populated.
+1. `GET /api/usercall/search/count?query=Acme`, then page through `GET /api/usercall/search?query=Acme&page=N&size=50` until you have them all (de-duplicate by `id`: with a query the order is unspecified and pages can repeat or skip rows). Keep the calls whose `call.startTime` falls on yesterday in the user's time zone (`startTime` is UTC); if more than one matches, or you found fewer calls than the count (an incomplete scan), list `call.name` and `call.startTime` and ask the user which one. Use the **outer** integer `id` for follow-up gets, not the nested `call.id`.
+2. `GET /api/usercall/{id}` (outer id) → confirm it's the right call.
+3. Read `call.recordings[].actionItems` (markdown strings, not arrays) and show them to the user.
+4. Say: "From here, I can't send a call's tasks to Jira. Hub creates new tasks from calls in Dutify Cloud."
+5. Don't call `POST /api/usercall/selection/jira` for this. It only stores a destination, and its `true` doesn't mean anything was sent (see [calls.md](references/calls.md)).
+6. If you have a separate Jira tool, offer to create the issues with it, and do so once the user agrees.
 
 If any step fails, branch on the body's `errorCode` and show its `message` — see [errors.md](references/errors.md) for the contract.
 
