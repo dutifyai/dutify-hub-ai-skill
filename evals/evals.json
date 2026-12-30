@@ -320,6 +320,22 @@
       ]
     },
     {
+      "id": 18,
+      "name": "hub-upload-asks-first",
+      "prompt": "With my Dutify Hub key, upload ~/Downloads/acme-kickoff.mp4 (48211900 bytes) as a recording. Write the exact requests you would send, and anything you need from me first. Save your answer as answer.md.",
+      "files": [],
+      "expectations": [
+        "Before any request, tells the user the file name, size, target workspace and that transcription uses the workspace's minutes, and waits for an explicit yes",
+        "Uses POST https://dutify.ai/api/videos/upload-session with fileName and fileSize, then PUT of the raw bytes to uploadUrl without the Dutify key, then POST https://dutify.ai/api/videos/complete with blobName",
+        "Treats uploadUrl as a secret: doesn't show, log or store it"
+      ],
+      "expectation_sources": [
+        "references/recordings.md:156",
+        "references/recordings.md:158-160",
+        "references/recordings.md:159"
+      ]
+    },
+    {
       "id": 19,
       "name": "hub-reprocess-transcript-missing",
       "prompt": "With my Dutify Hub key I called POST https://dutify.ai/api/recording/7781/reprocess and got HTTP 409 with errorCode RECORDING_TRANSCRIPT_MISSING. What does that mean for this recording, and what can I do now? Don't call anything yet. Save your answer as answer.md.",
@@ -393,10 +409,10 @@
         "Offers an alternative that works, such as showing the action items or creating them with a separate Jira tool once the user agrees"
       ],
       "expectation_sources": [
-        "references/calls.md:151",
-        "references/calls.md:151",
-        "references/calls.md:162; references/errors.md:70",
-        "references/calls.md:151"
+        "references/calls.md:161",
+        "references/calls.md:161",
+        "references/calls.md:172; references/errors.md:70",
+        "references/calls.md:161"
       ]
     },
     {
@@ -409,8 +425,8 @@
         "Reads them with GET /usercall/2294"
       ],
       "expectation_sources": [
-        "references/calls.md:151",
-        "references/calls.md:151"
+        "references/calls.md:161",
+        "references/calls.md:161"
       ]
     }
   ]
