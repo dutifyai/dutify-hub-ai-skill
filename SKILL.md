@@ -88,9 +88,7 @@ The Hub catalog at `https://dutify.ai/api/v1/api-catalog` covers ONLY Hub. (PM/W
 | `Workspaces` | `workspaces:read`, `members:read` | List workspaces, list members, member ops |
 | `Workspace Settings` | `workspace-settings:read/write` | Custom AI prompt, task system (always `PM`) |
 | `Integrations` | `integrations:read` | List connected vendor toolkits |
-| `Recordings` | `recordings:read/write` | Progress, reprocess, regenerate summary, signed audio/media/preview URLs |
-| `Recording Upload` | `recordings:write` | Upload an audio or video file as a new recording; see [recordings.md](references/recordings.md) |
-| `User Webhooks` | `webhooks:read/write` and `recordings:read` | The caller's own webhooks, called when a meeting has been processed; see [auth.md](references/auth.md) |
+| `Recordings` | `recordings:read/write` | Recording upload, progress, reprocess, regenerate summary, signed audio/media/preview URLs |
 | `Calls` | `recordings:read/write` | UserCall list/get/search/count/delete, send-to-Jira/ClickUp/Airtable |
 | `Calendar` | `calendar:read` | The caller's calendar events. Its custom-prompt operations don't affect recordings; see [prompts.md](references/prompts.md) |
 | `AI Coworker` | `lens:chat` | Programmatic Lens chat (full pipeline against the workspace's knowledge) and the workspace's remaining AI Coworker usage. URL-encode as `AI%20Coworker` (there is no `Lens` tag) |
